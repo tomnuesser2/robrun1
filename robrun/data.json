@@ -1,0 +1,92 @@
+[
+ {
+  "id": "b_u",
+  "name": "Growing Bush",
+  "cat": "Uncommon",
+  "cost": 20000,
+  "own": 0,
+  "incH": 12000,
+  "note": "Preis = Smuggler-Verkauf (Growing). Mature 30.000. Einnahmen: Ø 3 Beutel × 4.000 pro Std (60-Min-Zyklus).",
+  "img": "img/marijuana_bush_2.webp"
+ },
+ {
+  "id": "b_e",
+  "name": "Growing Bush",
+  "cat": "Epic",
+  "cost": 30000,
+  "own": 0,
+  "incH": 18000,
+  "note": "Smuggler Growing 30.000, Mature 45.000. Beutel 6.000 am Fence.",
+  "img": "img/marijuana_bush_2.webp"
+ },
+ {
+  "id": "b_l",
+  "name": "Growing Bush",
+  "cat": "Legendary",
+  "cost": 40000,
+  "own": 0,
+  "incH": 24000,
+  "note": "Smuggler Growing 40.000, Mature 60.000. Beutel 8.000 am Fence.",
+  "img": "img/marijuana_bush_2.webp"
+ },
+ {
+  "id": "bag_u",
+  "name": "Harvest Bag",
+  "cat": "Uncommon",
+  "cost": 0,
+  "own": 0,
+  "incH": 0,
+  "note": "Fence: 4.000 pro Beutel (Epic 6.000, Legendary 8.000). Bis +50 % durch Notoriety.",
+  "img": "img/bush_drugs_1.webp"
+ },
+ {
+  "id": "room",
+  "name": "Grow Room",
+  "cat": "Gebäude",
+  "cost": 100000,
+  "own": 0,
+  "incH": 0,
+  "note": "6 Tisch-Plätze. Freischalten zusätzlich 150.000 Research.",
+  "img": "img/meth_lab_1.webp"
+ },
+ {
+  "id": "table",
+  "name": "Grow Table",
+  "cat": "Gebäude",
+  "cost": 40000,
+  "own": 0,
+  "incH": 0,
+  "note": "6 Bush-Plätze, 3 Upgrade-Slots. Research 30.000.",
+  "img": "img/cargo_table_marijuana.webp"
+ },
+ {
+  "id": "fan",
+  "name": "Fan",
+  "cat": "Upgrade",
+  "cost": 25000,
+  "own": 0,
+  "incH": 8640,
+  "note": "+12 % Wachstum. Einnahmen: Mehrertrag pro Tisch mit 6 Uncommon-Büschen. Research 100.000.",
+  "img": "img/fan_1.webp"
+ },
+ {
+  "id": "pump",
+  "name": "Water Pump",
+  "cat": "Upgrade",
+  "cost": 70000,
+  "own": 0,
+  "incH": 10080,
+  "note": "+14 % Wachstum, Distrikt-Level II. Mehrertrag pro Tisch (6 Uncommon). Research 200.000.",
+  "img": "img/water_pump_1.webp"
+ },
+ {
+  "id": "uv",
+  "name": "UV Lamp",
+  "cat": "Upgrade",
+  "cost": 250000,
+  "own": 0,
+  "incH": 17280,
+  "note": "+24 % Wachstum, Distrikt-Level III. Mehrertrag pro Tisch (6 Uncommon). Research 500.000.",
+  "img": "img/uv_lamp_1.webp"
+ }
+]

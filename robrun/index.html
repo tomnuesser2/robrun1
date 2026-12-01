@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rob Run – Income Rechner</title>
+<style>
+:root{--bg:#0c0c0d;--s:#131315;--s2:#1a1a1d;--line:#25252a;--t:#ececee;--mute:#8b8b94;--acc:#4ade80}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--t);background:var(--bg);font:14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:36px 20px 80px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:28px}
+h1{margin:0;font-size:20px;font-weight:650;letter-spacing:-.01em}
+h1 span{color:var(--mute);font-weight:500}
+.sub{color:var(--mute);font-size:13px;margin-top:2px}
+.spacer{flex:1}
+.btn{font:inherit;font-weight:550;border:1px solid var(--line);cursor:pointer;color:var(--t);background:var(--s);padding:8px 14px;border-radius:8px;transition:.12s}
+.btn:hover{background:var(--s2);border-color:#34343b}
+.btn.g,.btn.p{background:var(--t);color:#0c0c0d;border-color:var(--t)}
+.btn.g:hover,.btn.p:hover{background:#fff}
+.btn.s{padding:5px 10px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border:1px solid var(--line);border-radius:12px;background:var(--s);margin-bottom:28px;overflow:hidden}
+.stat{padding:16px 20px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat small{color:var(--mute);font-size:12px}
+.stat b{display:block;font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.stat.hot b{color:var(--acc)}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--s);padding:16px;margin-bottom:20px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+input,select{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;outline:0;min-width:0}
+input:focus,select:focus{border-color:#5a5a64}
+input::placeholder{color:#55555d}
+.tools input[type=search]{flex:1;min-width:160px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{font-size:12px;font-weight:500;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+th:hover,th.on{color:var(--t)}
+td{padding:12px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.row:last-child td{border-bottom:0}
+tr.row:hover td{background:var(--s2)}
+td:last-child{text-align:right}
+.it{display:flex;align-items:center;gap:12px}
+.pic{width:40px;height:40px;border-radius:8px;background:var(--bg) center/cover no-repeat;border:1px solid var(--line);flex:none;display:grid;place-items:center;color:#55555d;font-size:11px}
+.nm{font-weight:600;white-space:normal;line-height:1.2}
+.note{color:var(--mute);font-size:12px;white-space:normal;max-width:240px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;margin-top:3px;color:var(--mute);border:1px solid var(--line)}
+.money{font-weight:550}
+.inc{color:var(--acc)}
+.mute{color:var(--mute)}
+.bar{height:3px;border-radius:9px;background:var(--line);margin-top:6px;width:80px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);opacity:.7}
+.best{font-size:11px;color:var(--acc);margin-left:8px;font-weight:500}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.calc h2{margin:0 0 6px;font-size:14px;font-weight:600}
+.calc label{display:block;font-size:12px;color:var(--mute);margin:10px 0 4px}
+.calc input{width:100%}
+.res{margin-top:14px;font-size:24px;font-weight:600;letter-spacing:-.02em}
+.res small{display:block;font-weight:400;color:var(--mute);font-size:12px;letter-spacing:0}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--s);color:var(--t);padding:22px;width:min(460px,94vw)}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 16px;font-size:16px;font-weight:600}
+.f{display:grid;gap:5px;margin-bottom:12px}
+.f label{font-size:12px;color:var(--mute)}
+.f input,.f select{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.imgrow{display:flex;gap:12px;align-items:center}
+.imgrow .pic{width:60px;height:60px}
+.hint{color:var(--mute);font-size:12px}
+.live{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:6px;font-size:13px;color:var(--mute)}
+.live b{color:var(--t);font-weight:600}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--t);color:#0c0c0d;padding:9px 16px;border-radius:8px;font-weight:550;transition:.2s;z-index:99}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{background:#f87171}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}
+.phead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.phead h2{margin:0;font-size:15px;font-weight:600}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.brow{display:grid;grid-template-columns:14px 1fr 90px 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.brow input{width:100%}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.u{background:#4ade80}.dot.e{background:#a78bfa}.dot.l{background:#fbbf24}
+.checks{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.f2{margin-bottom:10px}.f2 label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}.f2 input{width:100%}
+.bres{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);border-radius:10px;margin-top:14px;overflow:hidden;background:var(--bg)}
+.bres div{padding:12px 14px;border-right:1px solid var(--line)}.bres div:last-child{border-right:0}
+.bres small{display:block;color:var(--mute);font-size:12px}
+.bres b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.bres .big b{color:var(--acc)}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Rob Run <span>/ Income-Rechner</span></h1>
+      <div class="sub">Büsche, Items und Einnahmen pro Stunde</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn p" id="btnSync">Speichern</button>
+    <button class="btn" id="btnMenu">Einstellungen</button>
+    <button class="btn g" id="btnAdd">Neuer Eintrag</button>
+  </header>
+
+
+  <section class="panel" id="bushPanel">
+    <div class="phead"><h2>Bush-Rechner</h2><span class="hint">Grow Room: 1 Raum = 6 Tische, 1 Tisch = 6 Büsche (max. 36 pro Raum)</span></div>
+    <div class="bgrid">
+      <div class="bcol">
+        <div class="brow"><span class="dot u"></span><label>Uncommon (grün)</label><input type="number" id="nU" min="0" value="6"><span class="hint" id="pU"></span></div>
+        <div class="brow"><span class="dot e"></span><label>Epic (lila)</label><input type="number" id="nE" min="0" value="0"><span class="hint" id="pE"></span></div>
+        <div class="brow"><span class="dot l"></span><label>Legendary (gold)</label><input type="number" id="nL" min="0" value="0"><span class="hint" id="pL"></span></div>
+        <div class="checks">
+          <label><input type="checkbox" id="uFan"> Fan +12%</label>
+          <label><input type="checkbox" id="uPump"> Wasserpumpe +14%</label>
+          <label><input type="checkbox" id="uUv"> UV-Lampe +24%</label>
+        </div>
+      </div>
+      <div class="bcol">
+        <div class="f2"><label>Zeit (Stunden, z. B. AFK / offline)</label><input type="number" id="bHours" min="0" step="0.5" value="8"></div>
+        <div class="f2"><label>Basis-Zyklus ohne Upgrades (Minuten)</label><input type="number" id="bBase" min="1" value="60"></div>
+        <div class="two">
+          <div class="f2"><label>Ø Beutel pro Ernte (2–4)</label><input type="number" id="bBags" min="2" max="6" step="0.1" value="3"></div>
+          <div class="f2"><label>Fence-Bonus % (max. 50)</label><input type="number" id="bBonus" min="0" max="50" value="0"></div>
+        </div>
+      </div>
+    </div>
+    <div class="bres" id="bRes"></div>
+    <div class="hint" style="margin-top:10px">Annahme: Zyklus 60 Min ohne Upgrades (robrun.pro). Andere Seiten nennen 1–2 Std, es gibt keinen offiziellen Wert – im Feld oben anpassen. Upgrades addieren sich (alle drei = 40 Min). Fence-Preise: Uncommon 4.000, Epic 6.000, Legendary 8.000 pro Beutel. Ob Büsche im Spiel offline weiterwachsen, steht in den Guides ja, ist aber nicht offiziell bestätigt.</div>
+  </section>
+
+  <section class="stats">
+    <div class="stat hot"><small>Einkommen / Stunde</small><b id="sH">0</b></div>
+    <div class="stat"><small>Pro Tag (24h)</small><b id="sD">0</b></div>
+    <div class="stat"><small>Investiert</small><b id="sI">0</b></div>
+    <div class="stat"><small>Gesamt-Payback</small><b id="sP">–</b></div>
+  </section>
+
+  <section class="panel">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Suchen …">
+      <select id="fCat"><option value="">Alle Kategorien</option></select>
+      <select id="fSort">
+        <option value="inc">Beste Einnahmen / h</option>
+        <option value="roi">Schnellster Payback</option>
+        <option value="eff">Beste Rendite %/h</option>
+        <option value="cost">Preis</option>
+        <option value="name">Name</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-s="name">Item</th><th data-s="cost">Preis</th><th data-s="own">Anzahl</th>
+          <th data-s="inc">Pro Stunde</th><th data-s="day">Pro Tag</th><th data-s="roi">Payback</th><th data-s="eff">Rendite</th><th></th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>Noch nichts drin. Klick auf „Neuer Eintrag“.</div>
+  </section>
+
+  <section class="calc">
+    <div class="panel">
+      <h2>Ertrag nach X Stunden</h2>
+      <label>Spielzeit / Idle-Zeit (Stunden)</label><input id="cHours" type="number" value="8" min="0" step="0.5">
+      <div class="res" id="cRes">0<small>mit allen Items</small></div>
+    </div>
+    <div class="panel">
+      <h2>Zeit bis zum Ziel</h2>
+      <label>Zielbetrag (z. B. 5M, 2.5B)</label><input id="gTarget" value="1M">
+      <label>Aktuell auf dem Konto</label><input id="gHave" value="0">
+      <div class="res" id="gRes">–<small>bis zum Ziel</small></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="dlg">
+  <h2 id="dTitle">Neuer Eintrag</h2>
+  <form method="dialog" id="form">
+    <div class="f"><label>Bild</label>
+      <div class="imgrow"><div class="pic" id="dPic">+</div>
+        <div><input type="file" id="dFile" accept="image/*"><div class="hint">Wird automatisch klein gemacht. Oder Bild hier einfügen (Strg+V).</div></div></div></div>
+    <div class="two">
+      <div class="f"><label>Name</label><input id="dName" required placeholder="z. B. Gold-Drucker"></div>
+      <div class="f"><label>Kategorie / Seltenheit</label><input id="dCat" list="cats" placeholder="Common, Epic …"><datalist id="cats"></datalist></div>
+    </div>
+    <div class="two">
+      <div class="f"><label>Preis</label><input id="dCost" placeholder="z. B. 12.5k"></div>
+      <div class="f"><label>Anzahl besessen</label><input id="dOwn" type="number" min="0" value="1"></div>
+    </div>
+    <div class="two">
+      <div class="f"><label>Einnahmen pro …</label>
+        <input id="dInc" placeholder="z. B. 300"></div>
+      <div class="f"><label>Einheit</label>
+        <select id="dUnit"><option value="3600">pro Sekunde</option><option value="60">pro Minute</option><option value="1" selected>pro Stunde</option><option value="0.0416667">pro Tag</option></select></div>
+    </div>
+    <div class="f"><label>Notiz</label><input id="dNote" placeholder="Wo gefunden, Besonderheit …"></div>
+    <div class="live" id="dLive">Trag Preis + Einnahmen ein …</div>
+    <div class="actions">
+      <button type="button" class="btn" id="dDel" hidden>Löschen</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="dCancel">Abbrechen</button>
+      <button type="submit" class="btn g" id="dSave">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="menu">
+  <h2>Daten &amp; Sync</h2>
+  <div class="hint" style="margin-bottom:10px">Alles wird im Browser zwischengespeichert. Damit ihr beide dieselben Daten seht, speichert ihr ins Repo (<code>data.json</code>).</div>
+  <div class="f"><label>GitHub Repo (owner/name)</label><input id="gRepo" placeholder="deinname/robrun"></div>
+  <div class="f"><label>GitHub Token (nur lokal gespeichert)</label><input id="gTok" type="password" placeholder="ghp_… / Fine-grained mit Contents: write"></div>
+  <div class="actions" style="justify-content:flex-start">
+    <button class="btn s" id="mPull">Aus Repo laden</button>
+    <button class="btn s" id="mExp">Export</button>
+    <button class="btn s" id="mImp">Import</button>
+    <input type="file" id="mFile" accept=".json" hidden>
+  </div>
+  <div class="actions"><button class="btn g" id="mClose">Fertig</button></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const LS='robrun.v1', LSC='robrun.cfg';
+let items=[], editId=null, imgData='', sortKey='inc', sortDir=-1, dirty=false;
+const COL={common:'#b6c2d9',uncommon:'#6dff8a',rare:'#38e1ff',epic:'#c77dff',legendary:'#ffd23f',mythic:'#ff4fd8',secret:'#ff5470'};
+const SUF={k:1e3,m:1e6,b:1e9,t:1e12,qa:1e15,qi:1e18};
+const UN=['','K','M','B','T','Qa','Qi','Sx'];
+
+function parse(v){ if(typeof v==='number')return v; v=String(v||'').trim().toLowerCase().replace(',','.').replace(/\s/g,'');
+  const m=v.match(/^(-?[\d.]+)([a-z]*)$/); if(!m)return 0; const n=parseFloat(m[1])||0; return n*(SUF[m[2]]||1); }
+function fmt(n){ if(!isFinite(n))return '–'; const a=Math.abs(n); if(a<1000)return (Math.round(n*100)/100).toLocaleString('de-DE');
+  let i=0; while(Math.abs(n)>=1000&&i<UN.length-1){n/=1000;i++} return (Math.round(n*100)/100).toLocaleString('de-DE')+UN[i]; }
+function dur(h){ if(!isFinite(h)||h<=0)return '–'; if(h<1/60)return Math.ceil(h*3600)+' Sek'; if(h<1)return Math.ceil(h*60)+' Min';
+  if(h<48)return (Math.round(h*10)/10).toLocaleString('de-DE')+' Std'; return (Math.round(h/24*10)/10).toLocaleString('de-DE')+' Tage'; }
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const colOf=c=>COL[(c||'').toLowerCase()]||'#9d86ff';
+
+function calc(it){ const own=Math.max(0,+it.own||0), inc=it.incH*own, cost=it.cost*Math.max(own,1);
+  return {inc, day:inc*24, roi:inc>0?it.cost/it.incH:Infinity, eff:it.cost>0?it.incH/it.cost*100:0, tot:cost}; }
+
+function toast(t,err){const e=$('#toast');e.textContent=t;e.className='toast show'+(err?' err':'');clearTimeout(e._t);e._t=setTimeout(()=>e.className='toast',2600)}
+
+function save(){ localStorage.setItem(LS,JSON.stringify(items)); dirty=true; render(); }
+
+function render(){
+  const q=$('#q').value.toLowerCase(), fc=$('#fCat').value;
+  const cats=[...new Set(items.map(i=>i.cat).filter(Boolean))];
+  $('#fCat').innerHTML='<option value="">Alle Kategorien</option>'+cats.map(c=>`<option ${c===fc?'selected':''}>${esc(c)}</option>`).join('');
+  $('#cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  let list=items.filter(i=>(!q||(i.name+' '+i.cat+' '+i.note).toLowerCase().includes(q))&&(!fc||i.cat===fc));
+  const key=k=>k==='name'?x=>x.name.toLowerCase():k==='cost'?x=>x.cost:k==='own'?x=>x.own:k==='day'?x=>calc(x).day:k==='roi'?x=>calc(x).roi:k==='eff'?x=>calc(x).eff:x=>calc(x).inc;
+  const f=key(sortKey);
+  list.sort((a,b)=>{const A=f(a),B=f(b);return (A>B?1:A<B?-1:0)*sortDir});
+  const maxInc=Math.max(1,...items.map(i=>calc(i).inc));
+  const bestEff=items.reduce((m,i)=>calc(i).eff>(m?calc(m).eff:-1)?i:m,null);
+  $('#rows').innerHTML=list.map(it=>{const c=calc(it);
+    return `<tr class="row" data-id="${it.id}">
+      <td><div class="it"><div class="pic" style="${it.img?`background-image:url(${it.img})`:''}">${it.img?'':''}</div>
+        <div><div class="nm">${esc(it.name)}${bestEff&&it.id===bestEff.id&&items.length>1?'<span class="best">Beste Rendite</span>':''}</div>
+        ${it.cat?`<span class="tag">${esc(it.cat)}</span>`:''}
+        ${it.note?`<div class="note">${esc(it.note)}</div>`:''}</div></div></td>
+      <td><span class="money">${fmt(it.cost)}</span></td>
+      <td><span class="money mute">×${it.own}</span></td>
+      <td><span class="money inc">+${fmt(c.inc)}</span><div class="bar"><i style="width:${c.inc/maxInc*100}%"></i></div></td>
+      <td><span class="money">${fmt(c.day)}</span></td>
+      <td><span class="money">${dur(c.roi)}</span></td>
+      <td><span class="money">${c.eff?(Math.round(c.eff*100)/100).toLocaleString('de-DE')+'%/h':'–'}</span></td>
+      <td><button class="btn s" data-edit="${it.id}">Bearbeiten</button></td></tr>`}).join('');
+  $('#empty').hidden=list.length>0;
+  document.querySelectorAll('th').forEach(t=>t.classList.toggle('on',t.dataset.s===sortKey));
+  const tH=items.reduce((s,i)=>s+calc(i).inc,0), tI=items.reduce((s,i)=>s+calc(i).tot,0);
+  $('#sH').textContent=fmt(tH); $('#sD').textContent=fmt(tH*24); $('#sI').textContent=fmt(tI); $('#sP').textContent=tH>0?dur(tI/tH):'–';
+  calcBoxes(tH);
+}
+function calcBoxes(tH){ tH=tH??items.reduce((s,i)=>s+calc(i).inc,0);
+  const h=parseFloat($('#cHours').value)||0; $('#cRes').innerHTML=fmt(tH*h)+`<small>in ${h} Std mit allen Items</small>`;
+  const need=Math.max(0,parse($('#gTarget').value)-parse($('#gHave').value));
+  $('#gRes').innerHTML=need===0?'Geschafft':(tH>0?dur(need/tH):'–')+`<small>noch ${fmt(need)} bei ${fmt(tH)}/h</small>`; }
+
+/* Dialog */
+function liveCalc(){ const cost=parse($('#dCost').value), inc=parse($('#dInc').value)*parseFloat($('#dUnit').value), own=+$('#dOwn').value||0;
+  $('#dLive').innerHTML=inc>0?`Pro Stunde: <b>${fmt(inc)}</b> · Pro Tag: <b>${fmt(inc*24)}</b>${cost?` · Payback: <b>${dur(cost/inc)}</b>`:''}${own>1?` · Alle ${own}×: <b>${fmt(inc*own)}/h</b>`:''}`:'Trag Preis + Einnahmen ein …'; }
+['dCost','dInc','dUnit','dOwn'].forEach(i=>$('#'+i).addEventListener('input',liveCalc));
+function setPic(d){imgData=d||'';const p=$('#dPic');p.style.backgroundImage=d?`url(${d})`:'';p.textContent=d?'':'+'}
+function openDlg(id){ editId=id; const it=items.find(i=>i.id===id)||{};
+  $('#dTitle').textContent=id?'Eintrag bearbeiten':'Neuer Eintrag'; $('#dDel').hidden=!id;
+  $('#dName').value=it.name||''; $('#dCat').value=it.cat||''; $('#dCost').value=it.cost??''; $('#dOwn').value=it.own??1;
+  $('#dInc').value=it.incH??''; $('#dUnit').value='1'; $('#dNote').value=it.note||''; setPic(it.img); $('#dFile').value=''; liveCalc(); $('#dlg').showModal(); }
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const S=160,k=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/webp',.8))};im.src=r.result};r.readAsDataURL(file)})}
+$('#dFile').onchange=async e=>{if(e.target.files[0])setPic(await shrink(e.target.files[0]))};
+addEventListener('paste',async e=>{if(!$('#dlg').open)return;const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(f)setPic(await shrink(f))});
+$('#form').onsubmit=e=>{e.preventDefault();
+  const d={name:$('#dName').value.trim(),cat:$('#dCat').value.trim(),cost:parse($('#dCost').value),own:Math.max(0,+$('#dOwn').value||0),
+    incH:parse($('#dInc').value)*parseFloat($('#dUnit').value),note:$('#dNote').value.trim(),img:imgData};
+  if(editId){Object.assign(items.find(i=>i.id===editId),d)}else items.push({id:uid(),...d});
+  $('#dlg').close();save();toast('Gespeichert')};
+$('#dCancel').onclick=()=>$('#dlg').close();
+$('#dDel').onclick=()=>{if(confirm('Wirklich löschen?')){items=items.filter(i=>i.id!==editId);$('#dlg').close();save()}};
+$('#btnAdd').onclick=()=>openDlg(null);
+$('#rows').onclick=e=>{const b=e.target.closest('[data-edit]');if(b)openDlg(b.dataset.edit)};
+
+/* Filter / Sort */
+$('#q').oninput=render; $('#fCat').onchange=render;
+$('#fSort').onchange=e=>{sortKey=e.target.value;sortDir=sortKey==='name'||sortKey==='roi'?1:-1;render()};
+document.querySelectorAll('th[data-s]').forEach(t=>t.onclick=()=>{const k=t.dataset.s;sortDir=sortKey===k?-sortDir:(k==='name'||k==='roi'?1:-1);sortKey=k;render()});
+['cHours','gTarget','gHave'].forEach(i=>$('#'+i).addEventListener('input',()=>calcBoxes()));
+
+/* Daten / Sync */
+const cfg=()=>JSON.parse(localStorage.getItem(LSC)||'{}');
+function guessRepo(){const h=location.hostname.match(/^(.+)\.github\.io$/);const p=location.pathname.split('/')[1];return h&&p?h[1]+'/'+p:''}
+$('#btnMenu').onclick=()=>{const c=cfg();$('#gRepo').value=c.repo||guessRepo();$('#gTok').value=c.tok||'';$('#menu').showModal()};
+$('#mClose').onclick=()=>{localStorage.setItem(LSC,JSON.stringify({repo:$('#gRepo').value.trim(),tok:$('#gTok').value.trim()}));$('#menu').close()};
+$('#mExp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(items,null,1)],{type:'application/json'}));a.download='data.json';a.click()};
+$('#mImp').onclick=()=>$('#mFile').click();
+$('#mFile').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j))throw 0;items=j;save();toast('Importiert')}catch{toast('Datei ungültig',1)}};
+async function loadRemote(silent){ try{const r=await fetch('data.json?'+Date.now());if(!r.ok)throw 0;const j=await r.json();if(Array.isArray(j)){items=j;localStorage.setItem(LS,JSON.stringify(items));dirty=false;render();if(!silent)toast('Aus Repo geladen')}}catch{if(!silent)toast('Kein data.json gefunden',1)} }
+$('#mPull').onclick=()=>loadRemote(false);
+$('#btnSync').onclick=async()=>{ const c=cfg(); const repo=c.repo||guessRepo();
+  if(!repo||!c.tok){toast('Erst Repo + Token unter Einstellungen eintragen',1);return $('#btnMenu').click()}
+  try{ const api=`https://api.github.com/repos/${repo}/contents/data.json`, H={Authorization:'Bearer '+c.tok,Accept:'application/vnd.github+json'};
+    let sha; const g=await fetch(api,{headers:H}); if(g.ok)sha=(await g.json()).sha;
+    const body={message:'Update data.json',content:btoa(unescape(encodeURIComponent(JSON.stringify(items,null,1)))),sha};
+    const r=await fetch(api,{method:'PUT',headers:H,body:JSON.stringify(body)});
+    if(!r.ok)throw new Error((await r.json()).message); dirty=false; toast('Im Repo gespeichert (Pages braucht ~1 Min)');
+  }catch(err){toast('Fehler: '+err.message,1)} };
+addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+
+
+/* Bush-Rechner */
+const BUSH={U:{fence:4000,grow:20000,mature:30000},E:{fence:6000,grow:30000,mature:45000},L:{fence:8000,grow:40000,mature:60000}};
+function bushCalc(){
+  const n={U:+$('#nU').value||0,E:+$('#nE').value||0,L:+$('#nL').value||0};
+  const hours=+$('#bHours').value||0, base=Math.max(1,+$('#bBase').value||60), bags=+$('#bBags').value||0, bonus=Math.min(50,Math.max(0,+$('#bBonus').value||0))/100;
+  const speed=1+($('#uFan').checked?.12:0)+($('#uPump').checked?.14:0)+($('#uUv').checked?.24:0);
+  const cycMin=base/speed, cycH=cycMin/60;
+  const total=n.U+n.E+n.L, tables=Math.ceil(total/6), rooms=Math.ceil(tables/6);
+  let perCycle=0, sell=0;
+  for(const k of ['U','E','L']){perCycle+=n[k]*bags*BUSH[k].fence*(1+bonus); sell+=n[k]*BUSH[k].grow;}
+  const perH=perCycle/cycH, ups=($('#uFan').checked?25000:0)+($('#uPump').checked?70000:0)+($('#uUv').checked?250000:0);
+  const setup=rooms*100000+tables*40000+tables*ups;
+  for(const k of ['U','E','L']) $('#p'+k).textContent=n[k]?'je Ernte '+fmt(bags*BUSH[k].fence*(1+bonus)):'';
+  const harv=hours/cycH, full=Math.floor(harv);
+  $('#bRes').innerHTML=
+   `<div><small>Zyklus</small><b>${(Math.round(cycMin*10)/10).toLocaleString('de-DE')} Min</b></div>
+    <div><small>Pro Ernte (alle Büsche)</small><b>${fmt(perCycle)}</b></div>
+    <div class="big"><small>Pro Stunde</small><b>${fmt(perH)}</b></div>
+    <div><small>Pro Tag (24 Std)</small><b>${fmt(perH*24)}</b></div>
+    <div class="big"><small>In ${hours} Std</small><b>${fmt(perH*hours)}</b><small>≈ ${full} volle Ernten</small></div>
+    <div><small>Tische / Räume</small><b>${tables} / ${rooms}</b></div>
+    <div><small>Aufbau-Kosten</small><b>${fmt(setup)}</b><small>Raum, Tische${ups?', Upgrades':''}</small></div>
+    <div><small>Aufbau amortisiert nach</small><b>${perH>0?dur(setup/perH):'–'}</b></div>
+    <div><small>Büsche stattdessen verkaufen</small><b>${fmt(sell)}</b><small>${perH>0?'Ernten schlägt Verkauf nach '+dur(sell/perH):''}</small></div>`;
+}
+['nU','nE','nL','bHours','bBase','bBags','bBonus','uFan','uPump','uUv'].forEach(i=>$('#'+i).addEventListener('input',bushCalc));
+bushCalc();
+
+/* Start */
+(async()=>{ const l=localStorage.getItem(LS); if(l){try{items=JSON.parse(l)}catch{}} render(); if(!items.length)await loadRemote(true); })();
+</script>
+</body>
+</html>
